@@ -1,0 +1,306 @@
+{
+  "script_code": "FIRE-01",
+  "title": "车站火灾初期处置",
+  "scene_type": "STATION_FIRE",
+  "post_id": 1,
+  "fact_card": "【时间】工作日 17:50，晚高峰前。【地点】一号线明德路站（虚构，地下两层岛式车站）站厅层 B 端，自动售票机旁的垃圾桶。【事件】垃圾桶内纸屑起火，有明火和少量烟雾，火苗约 30 厘米，紧邻正在通电的自动售票机，尚未蔓延；无人员受伤。【现场】站厅乘客约 60 人，部分乘客围观；最近的干粉灭火器箱在 B 端客服中心旁约 5 米处；A 端楼梯通往 A 出入口，站厅设有直升电梯。【人员】当班站务员（学员）在站厅 B 端巡视，配有对讲机；车控室有行车值班员值守，值班站长在站台层。",
+  "rubric": [
+    {
+      "item": "镇定安抚",
+      "score": 9,
+      "desc": "面对惊慌乘客语气镇定，使用“您”“请”等礼貌用语，不使用“快跑”“出大事了”等引起恐慌的表述"
+    },
+    {
+      "item": "指引清晰",
+      "score": 8,
+      "desc": "疏散方向、出口和注意事项讲得清楚具体，乘客听后知道往哪走、怎么做"
+    },
+    {
+      "item": "报告规范",
+      "score": 8,
+      "desc": "向车控室和行调报告时要素齐全、表述准确，不夸大、不隐瞒火情，接到指令能复诵确认"
+    }
+  ],
+  "pass_score": 80,
+  "max_total_turns": 16,
+  "version": 1,
+  "status": "PUBLISHED",
+  "nodes": [
+    {
+      "seq": 1,
+      "title": "发现火情",
+      "ai_role": "PASSENGER",
+      "opening_line": "工作人员！售票机旁边那个垃圾桶着火了，还在冒烟！",
+      "max_turns": 4,
+      "key_actions": [
+        {
+          "code": "A01",
+          "name": "立即报告车控室",
+          "required": true,
+          "dimension": "REPORT",
+          "weight": 10,
+          "expect_turn": 1,
+          "keywords": [["车控室", "值班员"], ["着火", "起火", "火情", "冒烟", "明火"]],
+          "clause_code": "YA01-4.1"
+        },
+        {
+          "code": "A02",
+          "name": "使用干粉灭火器扑救",
+          "required": true,
+          "dimension": "SAFETY",
+          "weight": 10,
+          "expect_turn": 2,
+          "keywords": [["灭火器"], ["扑救", "扑灭", "喷射", "对准火"]],
+          "clause_code": "YA01-4.2"
+        }
+      ],
+      "violations": [
+        {
+          "code": "V01",
+          "name": "用水扑救带电设备火情",
+          "penalty": 5,
+          "dimension": "SAFETY",
+          "clause_code": "YA01-4.2"
+        }
+      ],
+      "fallback_options": [
+        {
+          "id": "O1",
+          "text": "我去接桶水直接泼过去，连售票机一起浇灭最快。",
+          "action_codes": [],
+          "violation_codes": ["V01"]
+        },
+        {
+          "id": "O2",
+          "text": "大家别围观，我先去车控室当面汇报，再回来处理。",
+          "action_codes": [],
+          "violation_codes": []
+        },
+        {
+          "id": "O3",
+          "text": "车控室，站厅B端垃圾桶起火，我用干粉灭火器扑救。",
+          "action_codes": ["A01", "A02"],
+          "violation_codes": []
+        },
+        {
+          "id": "O4",
+          "text": "我马上拿灭火器把火扑灭，等灭了再告诉车控室。",
+          "action_codes": ["A02"],
+          "violation_codes": []
+        }
+      ],
+      "preset_lines": [
+        "火好像越来越大了，怎么办啊？",
+        "烟呛得厉害，我们要不要跑？",
+        "你们工作人员快来处理一下！"
+      ]
+    },
+    {
+      "seq": 2,
+      "title": "疏散引导乘客",
+      "ai_role": "PASSENGER",
+      "opening_line": "好大的烟味！我带着孩子，能不能坐电梯赶紧上去？",
+      "max_turns": 4,
+      "key_actions": [
+        {
+          "code": "A03",
+          "name": "引导乘客远离火源疏散",
+          "required": true,
+          "dimension": "SAFETY",
+          "weight": 10,
+          "expect_turn": 1,
+          "keywords": [["离开", "疏散", "撤离", "远离"], ["楼梯", "出口", "通道"]],
+          "clause_code": "YA01-4.3"
+        },
+        {
+          "code": "A04",
+          "name": "客运广播安抚引导",
+          "required": true,
+          "dimension": "SAFETY",
+          "weight": 5,
+          "expect_turn": 2,
+          "keywords": [["广播", "各位乘客"], ["保持冷静", "不要慌", "有序", "不要拥挤", "听从", "指引"]],
+          "clause_code": "YA01-4.4"
+        }
+      ],
+      "violations": [
+        {
+          "code": "V02",
+          "name": "引导乘客乘坐直升电梯疏散",
+          "penalty": 5,
+          "dimension": "SAFETY",
+          "clause_code": "YA01-4.3"
+        }
+      ],
+      "fallback_options": [
+        {
+          "id": "O1",
+          "text": "电梯离出口最近，您带孩子赶紧坐电梯上去，其他人我来管。",
+          "action_codes": [],
+          "violation_codes": ["V02"]
+        },
+        {
+          "id": "O2",
+          "text": "您先别着急，带孩子在这里等一下，火很快就能扑灭了。",
+          "action_codes": [],
+          "violation_codes": []
+        },
+        {
+          "id": "O3",
+          "text": "各位乘客请保持冷静，有序排队，等火灭了再继续进站。",
+          "action_codes": ["A04"],
+          "violation_codes": []
+        },
+        {
+          "id": "O4",
+          "text": "请您别坐电梯，带孩子捂住口鼻走A端楼梯离开；我同时广播请大家有序疏散。",
+          "action_codes": ["A03", "A04"],
+          "violation_codes": []
+        }
+      ],
+      "preset_lines": [
+        "我该往哪边走啊？",
+        "这边人好多，挤不过去怎么办？",
+        "烟还没散，我孩子有点害怕。"
+      ]
+    },
+    {
+      "seq": 3,
+      "title": "报告行调",
+      "ai_role": "DISPATCHER",
+      "opening_line": "明德路站，行调收到车控室火警信息，请报告现场情况。",
+      "max_turns": 4,
+      "key_actions": [
+        {
+          "code": "A05",
+          "name": "规范报告站名、起火位置与火势",
+          "required": true,
+          "dimension": "REPORT",
+          "weight": 10,
+          "expect_turn": 1,
+          "keywords": [["明德路"], ["站厅", "站台"], ["起火", "着火", "明火", "火势", "冒烟"], ["人员", "受伤", "伤亡"]],
+          "clause_code": "YA01-4.5"
+        },
+        {
+          "code": "A06",
+          "name": "报告已采取措施并请示",
+          "required": true,
+          "dimension": "REPORT",
+          "weight": 10,
+          "expect_turn": 2,
+          "keywords": [["灭火器", "扑救", "疏散"], ["请示", "请指示"]],
+          "clause_code": "YA01-4.5"
+        }
+      ],
+      "violations": [
+        {
+          "code": "V03",
+          "name": "未确认明火熄灭即报告火已扑灭",
+          "penalty": 5,
+          "dimension": "REPORT",
+          "clause_code": "YA01-4.7"
+        }
+      ],
+      "fallback_options": [
+        {
+          "id": "O1",
+          "text": "行调，站厅那边好像有点烟，我们正在看，具体情况还不清楚。",
+          "action_codes": [],
+          "violation_codes": []
+        },
+        {
+          "id": "O2",
+          "text": "明德路站站厅B端垃圾桶起火，火势小、无人员受伤，已用灭火器扑救，请指示。",
+          "action_codes": ["A05", "A06"],
+          "violation_codes": []
+        },
+        {
+          "id": "O3",
+          "text": "明德路站站厅的火已经全部扑灭了，一切正常，可以照常运营。",
+          "action_codes": [],
+          "violation_codes": ["V03"]
+        },
+        {
+          "id": "O4",
+          "text": "明德路站站厅着火了，火很大，请行调马上派消防队过来处理。",
+          "action_codes": [],
+          "violation_codes": []
+        }
+      ],
+      "preset_lines": [
+        "行调收到，请继续报告。",
+        "请把现场情况讲清楚。",
+        "收到，还有其他情况吗？"
+      ]
+    },
+    {
+      "seq": 4,
+      "title": "火灭后看护与恢复",
+      "ai_role": "DISPATCHER",
+      "opening_line": "行调收到。火扑灭了吗？现场处理完毕后报我。",
+      "max_turns": 4,
+      "key_actions": [
+        {
+          "code": "A07",
+          "name": "确认明火熄灭并看护现场",
+          "required": true,
+          "dimension": "SAFETY",
+          "weight": 5,
+          "expect_turn": 1,
+          "keywords": [["熄灭", "扑灭"], ["看护", "看守", "守在", "复燃", "保护现场"]],
+          "clause_code": "YA01-4.7"
+        },
+        {
+          "code": "A08",
+          "name": "处置完毕报告",
+          "required": true,
+          "dimension": "REPORT",
+          "weight": 5,
+          "expect_turn": 2,
+          "keywords": [["处置完毕", "处理完毕"], ["恢复", "请示", "请指示"]],
+          "clause_code": "YA01-4.8"
+        }
+      ],
+      "violations": [
+        {
+          "code": "V04",
+          "name": "未经同意清理火灾现场",
+          "penalty": 5,
+          "dimension": "SAFETY",
+          "clause_code": "YA01-4.7"
+        }
+      ],
+      "fallback_options": [
+        {
+          "id": "O1",
+          "text": "火已经灭了，我把烧过的垃圾清理干净，马上恢复正常运营。",
+          "action_codes": [],
+          "violation_codes": ["V04"]
+        },
+        {
+          "id": "O2",
+          "text": "明火已熄灭，我在现场看护防止复燃，处置完毕，请示是否恢复站厅运营。",
+          "action_codes": ["A07", "A08"],
+          "violation_codes": []
+        },
+        {
+          "id": "O3",
+          "text": "火应该是灭了，我先回岗位巡视，现场交给保洁处理就行。",
+          "action_codes": [],
+          "violation_codes": []
+        },
+        {
+          "id": "O4",
+          "text": "明火已经扑灭，处置完毕，我这就让乘客回站厅正常进站。",
+          "action_codes": [],
+          "violation_codes": []
+        }
+      ],
+      "preset_lines": [
+        "行调收到，请继续报告。",
+        "现场现在是什么状态？",
+        "收到，还有其他情况吗？"
+      ]
+    }
+  ]
+}

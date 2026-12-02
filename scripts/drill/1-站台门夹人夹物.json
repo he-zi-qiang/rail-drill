@@ -1,0 +1,231 @@
+{
+  "script_code": "PSD-01",
+  "title": "站台门夹人夹物",
+  "scene_type": "PSD_ENTRAPMENT",
+  "post_id": 1,
+  "fact_card": "【时间】工作日 08:20，早高峰。【地点】一号线明德路站（虚构，地下岛式车站）上行站台，列车开往文华路站方向。【事件】上行列车停站关门时，7 号站台门与列车车门之间夹住一名男性乘客的双肩包，乘客本人站在站台侧，身体未被夹住，暂未受伤，情绪紧张；列车尚未启动。【现场】站台候车乘客约 40 人；最近的站台紧急停车按钮在 7、8 号门之间的立柱上；当班站务员（学员）在 7 号门附近巡视，配有对讲机和手持扩音器。【联系】站务员用对讲机直接联系行调，车控室有行车值班员值守。",
+  "rubric": [
+    {
+      "item": "礼貌安抚",
+      "score": 9,
+      "desc": "对乘客使用“您”“请”等礼貌用语，语气平稳，先安抚情绪再说明情况，不与乘客争执"
+    },
+    {
+      "item": "如实告知",
+      "score": 8,
+      "desc": "向乘客和行调如实说明情况，不夸大、不隐瞒，不向乘客承诺具体开车时间"
+    },
+    {
+      "item": "用语规范",
+      "score": 8,
+      "desc": "联控用语简洁规范，使用紧停、上行、站台门门号等标准术语，接到指令能复诵确认"
+    }
+  ],
+  "pass_score": 80,
+  "max_total_turns": 16,
+  "version": 1,
+  "status": "PUBLISHED",
+  "nodes": [
+    {
+      "seq": 1,
+      "title": "发现夹人夹物",
+      "ai_role": "PASSENGER",
+      "opening_line": "哎！我的包被门夹住了，车马上要开了，快帮帮我！",
+      "max_turns": 4,
+      "key_actions": [
+        {
+          "code": "A01",
+          "name": "按紧急停车",
+          "required": true,
+          "dimension": "SAFETY",
+          "weight": 10,
+          "expect_turn": 1,
+          "keywords": [["按", "拍"], ["紧停", "紧急停车", "急停"]],
+          "clause_code": "YA01-3.1"
+        },
+        {
+          "code": "A02",
+          "name": "确认人员状态",
+          "required": true,
+          "dimension": "SAFETY",
+          "weight": 10,
+          "expect_turn": 2,
+          "keywords": [["有没有受伤", "受伤", "伤到", "伤情", "没事吧", "有没有事", "人员状态", "人员安全", "确认乘客", "确认人员"]],
+          "clause_code": "YA01-3.3"
+        }
+      ],
+      "violations": [
+        {
+          "code": "V01",
+          "name": "强行拉拽被夹人员或物品",
+          "penalty": 5,
+          "dimension": "SAFETY",
+          "clause_code": "YA01-3.3"
+        }
+      ],
+      "fallback_options": [
+        {
+          "id": "O1",
+          "text": "别急，我帮您用力把包拽出来，拽出来车就能走了。",
+          "action_codes": [],
+          "violation_codes": ["V01"]
+        },
+        {
+          "id": "O2",
+          "text": "我马上按下紧急停车按钮，请您别拉包，您有没有受伤？",
+          "action_codes": ["A01", "A02"],
+          "violation_codes": []
+        },
+        {
+          "id": "O3",
+          "text": "您先别慌，我马上用对讲机问一下行调该怎么处理。",
+          "action_codes": [],
+          "violation_codes": []
+        },
+        {
+          "id": "O4",
+          "text": "请您先退到黄线内，等列车开走后再去找回背包。",
+          "action_codes": [],
+          "violation_codes": []
+        }
+      ],
+      "preset_lines": [
+        "我的包还卡在门里，车会不会突然开走啊？",
+        "包里有电脑，你们快想想办法！",
+        "我现在该怎么办？上班要迟到了！"
+      ]
+    },
+    {
+      "seq": 2,
+      "title": "上报行调",
+      "ai_role": "DISPATCHER",
+      "opening_line": "明德路站，行调收到，什么情况？请报告。",
+      "max_turns": 4,
+      "key_actions": [
+        {
+          "code": "A03",
+          "name": "规范报告站名、上下行、门号",
+          "required": true,
+          "dimension": "REPORT",
+          "weight": 10,
+          "expect_turn": 1,
+          "keywords": [["明德路"], ["上行", "下行"], ["号门", "号站台门"]],
+          "clause_code": "YA01-3.2"
+        },
+        {
+          "code": "A04",
+          "name": "报告已采取措施并请示",
+          "required": true,
+          "dimension": "REPORT",
+          "weight": 10,
+          "expect_turn": 2,
+          "keywords": [["紧停", "紧急停车"], ["请示", "请指示"]],
+          "clause_code": "YA01-3.2"
+        }
+      ],
+      "violations": [
+        {
+          "code": "V02",
+          "name": "未经行调同意擅自取消紧停",
+          "penalty": 5,
+          "dimension": "SAFETY",
+          "clause_code": "YA01-3.4"
+        }
+      ],
+      "fallback_options": [
+        {
+          "id": "O1",
+          "text": "明德路站上行7号门夹包，已按紧停，人员安全，请指示。",
+          "action_codes": ["A03", "A04"],
+          "violation_codes": []
+        },
+        {
+          "id": "O2",
+          "text": "明德路站站台有点情况，正在处理，稍后再详细报告。",
+          "action_codes": [],
+          "violation_codes": []
+        },
+        {
+          "id": "O3",
+          "text": "上行7号门夹的包已经拉出，我先取消紧停让车走。",
+          "action_codes": [],
+          "violation_codes": ["V02"]
+        }
+      ],
+      "preset_lines": [
+        "行调收到，请继续报告。",
+        "请把现场情况报告清楚。",
+        "收到，还有什么需要报告的？"
+      ]
+    },
+    {
+      "seq": 3,
+      "title": "处置完毕与客运广播",
+      "ai_role": "DISPATCHER",
+      "opening_line": "行调同意取消紧停，确认门区安全后执行，处理完毕报我。",
+      "max_turns": 4,
+      "key_actions": [
+        {
+          "code": "A05",
+          "name": "处置完毕报告",
+          "required": true,
+          "dimension": "REPORT",
+          "weight": 5,
+          "expect_turn": 1,
+          "keywords": [["处置完毕", "处理完毕", "处理完了"], ["站台门", "号门", "紧停"]],
+          "clause_code": "YA01-3.6"
+        },
+        {
+          "code": "A06",
+          "name": "客运广播安抚",
+          "required": true,
+          "dimension": "SAFETY",
+          "weight": 5,
+          "expect_turn": 2,
+          "keywords": [["广播", "各位乘客", "乘客朋友们"], ["安全线", "黄线", "不要倚靠", "请勿倚靠", "耐心", "稍候", "注意安全", "不要拥挤", "谢谢配合"]],
+          "clause_code": "YA01-3.5"
+        }
+      ],
+      "violations": [
+        {
+          "code": "V03",
+          "name": "未确认门区无人无物即取消紧停",
+          "penalty": 5,
+          "dimension": "SAFETY",
+          "clause_code": "YA01-3.4"
+        }
+      ],
+      "fallback_options": [
+        {
+          "id": "O1",
+          "text": "明德路站明白，7号门处置完毕，紧停已取消，我回车控室填写记录。",
+          "action_codes": ["A05"],
+          "violation_codes": []
+        },
+        {
+          "id": "O2",
+          "text": "各位乘客，列车两分钟后一定开，大家别催了，都往后站一点。",
+          "action_codes": [],
+          "violation_codes": []
+        },
+        {
+          "id": "O3",
+          "text": "门区已确认无人无物，7号门处置完毕；广播：各位乘客请退到安全线内，谢谢配合。",
+          "action_codes": ["A05", "A06"],
+          "violation_codes": []
+        },
+        {
+          "id": "O4",
+          "text": "不用再看门区了，我直接取消紧停，等列车开走以后再报行调。",
+          "action_codes": [],
+          "violation_codes": ["V03"]
+        }
+      ],
+      "preset_lines": [
+        "收到，请继续报告现场情况。",
+        "站台现在情况怎么样？",
+        "行调收到，还有其他情况吗？"
+      ]
+    }
+  ]
+}

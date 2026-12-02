@@ -1,0 +1,28 @@
+# 密钥与本机配置：绝不提交
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 依赖、构建产物、本机数据库、日志
+node_modules/
+dist/
+target/
+.devdb/
+*.log
+__pycache__/
+*.pyc
+
+# 系统与编辑器
+.DS_Store
+.idea/
+.vscode/
+*.iml
+~$*
+
+# 课程报告与周记源文件、内部约定、旧版图（不属于代码）
+docs/report/
+docs/_build/
+docs/_约定.md
+docs/diagrams/_旧版-matplotlib/
