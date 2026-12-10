@@ -99,7 +99,7 @@
       </el-header>
 
       <el-main class="main">
-        <router-view :key="route.fullPath" />
+        <router-view :key="route.fullPath + store.role" />
       </el-main>
     </el-container>
       <el-drawer v-model="msgOpen" title="站内消息" size="380px">
@@ -140,8 +140,9 @@ const deptPost = computed(() => {
   return parts.join(' · ')
 })
 
-function onSwitchRole(role) {
-  store.switchRole(role)
+// 等新角色登录完成再跳转，否则工作台会先用旧角色的令牌取数
+async function onSwitchRole(role) {
+  try { await store.switchRole(role) } catch (e) { return }
   ElMessage.success(`已切换为「${ROLES[role].label}」演示账号，菜单已更新`)
   router.push('/dashboard')
 }

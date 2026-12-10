@@ -65,6 +65,7 @@
       </div>
     </div>
   </div>
+  <el-empty v-else-if="denied" description="无法打开这场演练：记录不存在，或不是你本人的演练" />
 </template>
 
 <script setup>
@@ -85,6 +86,7 @@ const option = ref('')
 const sending = ref(false)
 const backend = ref('DOWN')
 const box = ref(null)
+const denied = ref(false)
 
 // 用时：以加载时后端给出的已用时间为起点，演练进行中每秒加 1
 let clock
@@ -102,7 +104,7 @@ onBeforeUnmount(() => clearInterval(clock))
 const scrollDown = () => nextTick(() => { if (box.value) box.value.scrollTop = box.value.scrollHeight })
 
 onMounted(async () => {
-  run.value = await getRun(route.params.recordId)
+  try { run.value = await getRun(route.params.recordId) } catch (e) { denied.value = true; return }
   draft.value = run.value.draft || ''
   run.value.messages = run.value.messages.map((m) => ({ ...m, streaming: false }))
   scrollDown()

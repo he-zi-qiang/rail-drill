@@ -3,7 +3,7 @@
     <div class="page-head">
       <div>
         <h2 class="page-title">{{ greeting }}，{{ store.user?.realName }}</h2>
-        <div class="page-desc">今天是 2026 年 11 月 9 日（第 12 周），以下为{{ store.roleLabel }}工作台。</div>
+        <div class="page-desc">今天是 {{ todayText }}，以下为{{ store.roleLabel }}工作台。</div>
       </div>
       <el-tag type="warning" effect="plain">教学模拟数据</el-tag>
     </div>
@@ -66,8 +66,14 @@ import EChart from '@/components/EChart.vue'
 const store = useUserStore()
 const router = useRouter()
 const data = ref(null)
-const greeting = '上午好'
+const greeting = (() => { const h = new Date().getHours(); return h < 6 ? '晚上好' : h < 12 ? '上午好' : h < 18 ? '下午好' : '晚上好' })()
 
+// 当前日期与教学周（2026 秋季学期第 1 周从 8 月 24 日开始）
+const todayText = (() => {
+  const d = new Date()
+  const week = Math.floor((d - new Date(2026, 7, 24)) / 604800000) + 1
+  return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日` + (week >= 1 && week <= 20 ? `（第 ${week} 周）` : '')
+})()
 onMounted(async () => {
   data.value = await getDashboard(store.role)
 })

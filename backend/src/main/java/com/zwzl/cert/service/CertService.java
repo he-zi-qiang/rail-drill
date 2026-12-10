@@ -254,7 +254,9 @@ public class CertService {
             m.put("id", String.valueOf(c.getId())); m.put("certNo", c.getCertNo()); m.put("userId", String.valueOf(c.getUserId()));
             m.put("name", u.getRealName()); m.put("dept", deptName(u.getDeptId())); m.put("postId", c.getPostId());
             m.put("planName", planMapper.selectById(c.getPlanId()).getTitle());
-            m.put("examScore", exam == null ? null : exam.get("score")); m.put("drillScore", d == null ? null : d.getFinalScore());
+            // 只显示持证人本人的成绩（早期导入的证书没有对应的发证依据）
+            boolean own = d != null && Objects.equals(d.getUserId(), c.getUserId());
+            m.put("examScore", exam == null ? null : exam.get("score")); m.put("drillScore", own ? d.getFinalScore() : null);
             m.put("issueDate", c.getIssueDate().format(D)); m.put("expireDate", c.getExpireDate().format(D));
             m.put("status", c.getStatus()); m.put("revokeReason", c.getRevokeReason());
             return m;

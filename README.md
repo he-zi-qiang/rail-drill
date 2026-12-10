@@ -11,7 +11,7 @@
 | `sql/schema.sql`、`sql/seed.sql` | 39 张表建表脚本（MySQL 8.4）与演示数据（第 15 周新增 practice_record、wrong_book、wrong_book_exam_sync、kb_qa_log） |
 | `scripts/` | `dev-db.sh` 开发库；`run-backend.sh` 启动后端；`test-all.sh` 一键回归，`e2e_*.py` 端到端测试；`eval_ai.py` 真实模型评估；`mock_llm.py` 本地模拟大模型（仅测试用） |
 | `docs/` | 规划、需求规格、概要设计、接口详细设计、界面截图、测试记录（`test/`） |
-| `docs/diagrams/` | 13 张 UML 与设计图：`drawio/` 为 draw.io 源文件（可用 draw.io 打开修改），同名 PNG 供文档引用 |
+| `docs/diagrams/` | 22 张 UML 与设计图（含第三章 7 张实体属性图）：`drawio/` 为其中 21 张的 draw.io 源文件（可用 draw.io 打开修改），同名 PNG 供文档引用；`5-刘冠泽-1-考试交卷复核发布流程.png` 只有 PNG |
 
 ## 运行
 
@@ -86,7 +86,8 @@ scripts/run-backend.sh && python3 scripts/eval_ai.py docs/test/AI专项评估结
 | Redis（会话、幂等、计时、限流） | 应用内存 + 数据库扫描 | 开发机无 Redis；单实例运行，重启后演练进度从数据库恢复 |
 | Sa-Token | 自研令牌（12 小时）+ `@RequireRole` 注解 | 功能等价，多实例部署时令牌需改存 Redis |
 | Spring AI | JDK HttpClient 直连 OpenAI 兼容接口 | 便于精确控制超时、重试与关闭思考模式 |
-| 向量检索（text-embedding-v4） | 两路关键词检索经 RRF 融合 | 配置百炼 Key 后可作为第三路接入 |
+| 向量检索（text-embedding-v4） | 两路关键词检索经 RRF 融合 | V1.0 没有向量化和向量检索代码，`kb_chunk` 只保留了 `embedding` 列；接入需新增这部分代码 |
 | 流式输出 | SSE 分片推送完整回复 | 未使用模型的逐 token 流 |
+| Docker Compose + Nginx 部署 | 本机脚本启动（`scripts/run-backend.sh` + Vite 开发服务器） | 仓库只有后端 `backend/Dockerfile`，没有 compose 文件和 Nginx 配置 |
 | 菜单由后端按角色下发 | 后端已提供 `/api/system/my-menus`，前端仍用 `mock/menus.js` | 两者内容一致；切换只需改登录后的菜单来源 |
 | 操作日志记录全部写请求 | 未登录或无权限被直接拒绝的请求不记录 | 鉴权拦截器先于日志拦截器执行 |

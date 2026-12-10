@@ -61,14 +61,14 @@
           <el-button type="primary" class="submit" :loading="loading" native-type="submit">登 录</el-button>
         </el-form>
 
-        <el-divider><span class="muted small">原型演示：按角色快捷进入</span></el-divider>
+        <el-divider><span class="muted small">演示：按角色快捷进入</span></el-divider>
         <div class="quick">
           <button v-for="q in quick" :key="q.role" class="quick-item" type="button" @click="quickLogin(q.role)">
             <el-tag :type="ROLES[q.role].tag" size="small" effect="plain">{{ ROLES[q.role].label }}</el-tag>
             <span class="mono">{{ q.username }}</span>
           </button>
         </div>
-        <p class="tip muted small">原型阶段不校验密码；演示账号统一密码见仓库 README“演示账号”一节。接入 M3 后按 BR-01 校验。</p>
+        <p class="tip muted small">演示账号统一密码见仓库 README“演示账号”一节；连续输错 5 次账号锁定 15 分钟。</p>
       </div>
       <div class="copyright muted small">《软件工程系统实训》课程项目 · 轨道智能工程学院</div>
     </section>
